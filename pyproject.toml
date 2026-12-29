@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harfidel"
+version = "0.1.0"
+description = "Clean, compare, convert and count Arabic and Amharic text."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Mohammed Adem" }]
+keywords = ["amharic", "arabic", "ethiopic", "fidel", "transliteration", "normalization", "tokenizer", "nlp"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["hypothesis>=6", "mypy>=1.11", "pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+harfidel = "harfidel.cli:main"
+
+[tool.setuptools.package-data]
+harfidel = ["py.typed"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["harfidel"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
