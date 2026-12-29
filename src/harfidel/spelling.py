@@ -4,7 +4,7 @@ import re
 from collections.abc import Callable, Iterable
 
 from ._fidel import LETTERS, ROWS, Syllable
-from .cleaning import clean, strip_marks
+from .cleaning import clean, settle, strip_marks
 
 
 def _swap(table: dict[str, str]) -> Callable[[str], str]:
@@ -78,8 +78,12 @@ def normalize(text: str, *, skip: Iterable[str] = ()) -> str:
     unknown = skipped - _RULES.keys()
     if unknown:
         raise ValueError(f"unknown rule: {', '.join(sorted(unknown))}")
-    text = clean(text)
-    for name, (_, apply) in _RULES.items():
-        if name not in skipped:
+    rules = [apply for name, (_, apply) in _RULES.items() if name not in skipped]
+
+    def step(text: str) -> str:
+        text = clean(text)
+        for apply in rules:
             text = apply(text)
-    return text
+        return text
+
+    return settle(step, text)

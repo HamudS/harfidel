@@ -38,7 +38,11 @@ def test_marks_stored_as_fixed_shapes_bring_no_extra_characters():
     assert clean("كﹷتب") == "كَتب"
 
 
-@given(st.text())
+def test_a_stretch_inside_a_letter_leaves_the_letter_whole():
+    assert clean("ا\u0640\u0653") == "آ"
+
+
+@given(st.text() | st.text(alphabet="ሀለ፡።፣፦:-هبـاﻻﹶﷺ\u064e\u0653\u200f،a1 \n\r"))
 def test_cleaning_twice_changes_nothing_more(text):
     assert clean(clean(text)) == clean(text)
 

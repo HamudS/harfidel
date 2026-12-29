@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from collections.abc import Callable
 
 ETHIOPIC_LETTERS = "\u1200-\u135a\u1380-\u138f\u2d80-\u2dde\uab01-\uab2e"
 ARABIC_LETTERS = (
@@ -41,12 +42,23 @@ def _unshape(match: re.Match[str]) -> str:
     )
 
 
+def settle(step: Callable[[str], str], text: str) -> str:
+    """Repeat a step until it changes nothing, since one repair can uncover another."""
+    while (after := step(text)) != text:
+        text = after
+    return text
+
+
 def clean(text: str) -> str:
     """Remove what copying, typing and old software leave behind.
 
     Words keep their spelling. What changes is invisible characters, stretched Arabic letters,
     letters stored as fixed shapes, extra spaces, and Ethiopic punctuation typed as two signs.
     """
+    return settle(_clean_once, text)
+
+
+def _clean_once(text: str) -> str:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = _INVISIBLE.sub("", text)
     text = _FIXED_SHAPES.sub(_unshape, text)
@@ -69,4 +81,4 @@ _MARKS = re.compile(f"[{ARABIC_MARKS}]")
 
 def strip_marks(text: str) -> str:
     """Remove Arabic short vowels and other marks: ``كَتَبَ`` becomes ``كتب``."""
-    return _MARKS.sub("", unicodedata.normalize("NFC", text))
+    return unicodedata.normalize("NFC", _MARKS.sub("", unicodedata.normalize("NFC", text)))

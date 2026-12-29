@@ -57,6 +57,15 @@ def test_every_rule_example_is_true():
             assert result == targets[index if len(targets) > 1 else 0], (name, piece)
 
 
-@given(st.text(alphabet="ሀሃሐሑኀኋኸኻሠዐዓኣፀቱዋጐኈأإىةهـکی٢َa "))
+def test_a_mark_that_stands_alone_leaves_no_space_behind():
+    assert normalize("كتب \u064e") == "كتب"
+    assert normalize("كتب \u064e كتب") == "كتب كتب"
+
+
+def test_a_hamza_typed_as_its_own_sign_joins_its_letter():
+    assert normalize("سى\u0654ل") == normalize("سی\u0654ل") == normalize("سئل") == "سئل"
+
+
+@given(st.text(alphabet="ሀሃሐሑኀኋኸኻሠዐዓኣፀቱዋጐኈ፡።፣:-اأإىةهـکی٢،\u064e\u0610\u0653\u0654\ufe76a \n"))
 def test_normalizing_twice_changes_nothing_more(text):
     assert normalize(normalize(text)) == normalize(text)
